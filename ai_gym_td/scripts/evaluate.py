@@ -24,7 +24,7 @@ import numpy as np
 from ai_gym_td.agents import GreedyAgent, RandomAgent, RuleBasedAgent
 from ai_gym_td.env import TowerDefenseEnv
 from ai_gym_td.render import PILRenderer, save_frames_as_gif
-
+from ai_gym_td.render import save_frames_as_mp4
 
 def _build_agent(name: str, ckpt: Optional[str]):
     if name == "random":
@@ -67,12 +67,13 @@ def evaluate(
     max_steps: int,
     render_every: int,
     gif_path: Optional[str],
+    mp4_path: Optional[str],
     ckpt: Optional[str],
     seed: int,
 ) -> dict:
     env = TowerDefenseEnv(max_env_steps=max_steps)
     agent = _build_agent(agent_name, ckpt)
-    renderer = PILRenderer(env.cfg) if (gif_path or render_every > 0) else None
+    renderer = PILRenderer(env.cfg) if (gif_path or mp4_path or render_every > 0) else None
 
     results = []
     frames: List[np.ndarray] = []
@@ -83,7 +84,7 @@ def evaluate(
         total_reward = 0.0
         steps = 0
         while True:
-            if renderer and (gif_path or (render_every and ep % render_every == 0)):
+            if renderer and (gif_path or mp4_path or (render_every and ep % render_every == 0)):
                 frames.append(renderer.render_frame(env.game))
             action = agent.act(obs, info)
             obs, reward, terminated, truncated, info = env.step(action)
@@ -113,6 +114,11 @@ def evaluate(
         save_frames_as_gif(frames, gif_path, fps=20)
         print(f"Saved GIF -> {gif_path} ({len(frames)} frames)")
 
+    if mp4_path and frames:
+        os.makedirs(os.path.dirname(os.path.abspath(mp4_path)) or ".", exist_ok=True)
+        save_frames_as_mp4(frames, mp4_path, fps=20)
+        print(f"Saved MP4 -> {mp4_path} ({len(frames)} frames)")
+
     summary = {
         "episodes": len(results),
         "mean_reward": float(np.mean([r["reward"] for r in results])),
@@ -132,6 +138,7 @@ def main():
     p.add_argument("--render-steps", type=int, default=0,
                    help="Render every N episodes (0 = off unless --gif).")
     p.add_argument("--gif", type=str, default=None)
+    p.add_argument("--mp4", type=str, default=None)
     p.add_argument("--ckpt", type=str, default=None)
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
@@ -142,6 +149,7 @@ def main():
         max_steps=args.max_steps,
         render_every=args.render_steps,
         gif_path=args.gif,
+        mp4_path=args.mp4,
         ckpt=args.ckpt,
         seed=args.seed,
     )
