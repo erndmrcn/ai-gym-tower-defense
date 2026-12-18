@@ -129,7 +129,7 @@ class TowerDefenseGame:
         if self.spawn is None or self.base is None:
             raise ValueError("Map is missing SPAWN or BASE tile.")
 
-        # Reconstruct path by walking from spawn to base over PATH tiles.
+        # Keep the configured route order even when neighboring segments touch.
         self.path: List[Tuple[int, int]] = self._extract_path()
 
         # Runtime state
@@ -293,7 +293,12 @@ class TowerDefenseGame:
         return None
 
     def _extract_path(self) -> List[Tuple[int, int]]:
-        """Use A* over the PATH tiles to produce an ordered spawn->base path."""
+        """Use the configured route, with A* for implicit terrain layouts."""
+        if self.cfg.path:
+            path = [tuple(cell) for cell in self.cfg.path]
+            if any(abs(x - nx) + abs(y - ny) != 1 for (x, y), (nx, ny) in zip(path, path[1:])):
+                raise ValueError("Configured path must use adjacent grid cells.")
+            return path
         p = a_star(self.grid, self.spawn, self.base, passable_codes=(TILE_PATH, TILE_SPAWN, TILE_BASE))
         if p is None:
             raise ValueError("No walkable path from spawn to base.")
@@ -343,8 +348,9 @@ class TowerDefenseGame:
         # Boss: every 5th wave — one extra-brick brute.
         if n % 5 == 0:
             roster.append((max(t for t, _ in roster) + 2.0 if roster else 0.0, "brute"))
-        rng.shuffle(roster)  # mild variety while preserving composition
-        return roster
+        # Jitter spawn times explicitly, then keep the queue chronological.
+        return sorted((max(0.0, offset + rng.uniform(-0.05, 0.05)), name)
+                      for offset, name in roster)
 
     def _spawn_enemies(self, dt: float) -> None:
         now = self._sim_time
