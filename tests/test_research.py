@@ -171,3 +171,19 @@ def test_short_training_and_held_out_eval(torch_cpu, architecture, range_mask):
     assert all(row["invalid_actions"] == 0 for row in result["episodes"])
     if range_mask:
         assert all(row["off_path_towers"] == 0 for row in result["episodes"])
+
+
+def test_independent_range_mask_preserves_relative_joint_mass(torch_cpu):
+    torch = torch_cpu
+    from ai_gym_td.research_policy import ResearchPolicy, tensor_observation
+
+    env = make_scenario("straight", 20, range_mask=True)
+    obs, _ = env.reset(seed=1)
+    model = ResearchPolicy(env, "independent")
+    with torch.no_grad():
+        for parameter in model.parameters():
+            parameter.zero_()
+        _, log_prob, _, _ = model.decision(tensor_observation(obs, "cpu"), torch.zeros((1, 2), dtype=torch.long))
+    vacant = np.count_nonzero(obs["grid"][..., 0] == 0)
+    valid_pairs = obs["action_mask"][1:].sum()
+    assert log_prob.exp().item() == pytest.approx(1 / (1 + valid_pairs / vacant))

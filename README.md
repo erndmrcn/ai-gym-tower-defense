@@ -170,6 +170,8 @@ python -m ai_gym_td.scripts.research eval --checkpoint runs/demo/flat.pt --map t
 python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map chokepoint
 ```
 
+`--policy independent` — Independent uses separate tower and cell heads.
+
 ### PPO
 
 ```bash
