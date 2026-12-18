@@ -33,7 +33,8 @@ class ResearchPolicy(TowerDefenseEncoder):
             self.joint = nn.Linear(256, 1 + self.towers * self.cells)
         else:
             self.tower_head = nn.Linear(256, types)
-            self.cell_head = nn.Linear(256, self.cells)
+            cell_outputs = self.cells * (self.towers if architecture == "autoregressive" else 1)
+            self.cell_head = nn.Linear(256, cell_outputs)
 
 
     def actor_parameter_count(self):
@@ -67,7 +68,7 @@ class ResearchPolicy(TowerDefenseEncoder):
         tower_logits = self.tower_head(features)
         tower_mask = torch.cat((wait, legal.any(-1)), 1)
         cell_logits = self.cell_head(features)
-        if not self.range_mask:
+        if self.architecture == "independent" and not self.range_mask:
             # In this environment, all affordable towers share the same vacant cells.
             legal_cells = legal.any(1)
             cell_dist = self._cell_distribution(cell_logits, legal_cells)
@@ -75,18 +76,21 @@ class ResearchPolicy(TowerDefenseEncoder):
             tower = tower_dist.sample() if action is None else action[:, 0]
             cell_entropy = (1 - tower_dist.probs[:, 0]) * cell_dist.entropy()
         else:
-            # Condition the product distribution on valid purchases plus WAIT.
-            # WAIT has no location. Normalize against the original vacant cells
-            # before measuring how much probability survives for each tower.
-            grid = obs["grid"]
-            vacant = (grid[..., 0] == 0) & ~grid[..., 1:5].bool().any(-1)
-            base = self._cell_distribution(cell_logits, vacant.flatten(1))
-            base_logits = base.logits.unsqueeze(1).expand_as(legal)
-            safe_logits = torch.where(legal.any(-1, keepdim=True), base_logits, 0.0)
-            mass = safe_logits.masked_fill(~self._cell_mask(legal), -torch.inf).logsumexp(-1)
-            tower_logits = torch.cat((tower_logits[:, :1], tower_logits[:, 1:] + mass), 1)
-            # Build fallback distributions directly from finite raw logits.
-            cell_logits = cell_logits.unsqueeze(1).expand_as(legal)
+            if self.architecture == "independent":
+                # Condition the product distribution on valid purchases plus WAIT.
+                # WAIT has no location. Normalize against the original vacant cells
+                # before measuring how much probability survives for each tower.
+                grid = obs["grid"]
+                vacant = (grid[..., 0] == 0) & ~grid[..., 1:5].bool().any(-1)
+                base = self._cell_distribution(cell_logits, vacant.flatten(1))
+                base_logits = base.logits.unsqueeze(1).expand_as(legal)
+                safe_logits = torch.where(legal.any(-1, keepdim=True), base_logits, 0.0)
+                mass = safe_logits.masked_fill(~self._cell_mask(legal), -torch.inf).logsumexp(-1)
+                tower_logits = torch.cat((tower_logits[:, :1], tower_logits[:, 1:] + mass), 1)
+                # Build fallback distributions directly from finite raw logits.
+                cell_logits = cell_logits.unsqueeze(1).expand_as(legal)
+            else:
+                cell_logits = cell_logits.reshape_as(legal)
             tower_dist = masked_categorical(tower_logits, tower_mask)
             tower = tower_dist.sample() if action is None else action[:, 0]
             all_cells = self._cell_distribution(cell_logits, legal)

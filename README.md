@@ -172,6 +172,8 @@ python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map 
 
 `--policy independent` — Independent uses separate tower and cell heads.
 
+`--policy autoregressive` — Autoregressive chooses the cell conditional on the selected tower.
+
 ### PPO
 
 ```bash
