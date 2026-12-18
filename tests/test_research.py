@@ -6,7 +6,7 @@ from gymnasium.utils.env_checker import check_env
 
 from ai_gym_td.engine import BuildEvent, Enemy
 from ai_gym_td.research_env import (
-    MAPS, POLICIES, TEST_MAPS, TRAIN_MAPS, WAIT, PlacementHeuristic, make_scenario,
+    MAPS, STUDY_POLICIES, TEST_MAPS, TRAIN_MAPS, WAIT, PlacementHeuristic, make_scenario,
 )
 
 from ai_gym_td.research_eval import evaluate_research, placement_metrics
@@ -113,7 +113,7 @@ def torch_cpu():
     yield torch
     torch.set_num_threads(previous)
 
-@pytest.mark.parametrize("architecture", POLICIES)
+@pytest.mark.parametrize("architecture", STUDY_POLICIES)
 @pytest.mark.parametrize("range_mask", [False, True])
 def test_policy_masks_and_rollout_rescoring(torch_cpu, architecture, range_mask):
     torch = torch_cpu
@@ -153,7 +153,7 @@ def test_gae_bootstraps_truncation_without_crossing_reset(torch_cpu):
     )
     torch.testing.assert_close(result, torch.tensor([3.25, 4.5, 100.0]))
 
-@pytest.mark.parametrize("architecture", POLICIES)
+@pytest.mark.parametrize("architecture", STUDY_POLICIES)
 @pytest.mark.parametrize("range_mask", [False, True])
 def test_short_training_and_held_out_eval(torch_cpu, architecture, range_mask):
     from ai_gym_td.research_train import TrainingConfig, train_research
@@ -187,3 +187,19 @@ def test_independent_range_mask_preserves_relative_joint_mass(torch_cpu):
     vacant = np.count_nonzero(obs["grid"][..., 0] == 0)
     valid_pairs = obs["action_mask"][1:].sum()
     assert log_prob.exp().item() == pytest.approx(1 / (1 + valid_pairs / vacant))
+
+
+def test_one_region_hybrid_can_decode_across_old_quadrants(torch_cpu):
+    from ai_gym_td.research_policy import ResearchPolicy, tensor_observation
+
+    env = make_scenario("straight", 10)
+    policy = ResearchPolicy(env, "hybrid-one-region")
+    placement = PlacementHeuristic(env)
+    for y, x in ((1, 1), (9, 18)):
+        obs, info = env.reset(seed=149)
+        obs["action_mask"][1:] = 0
+        obs["action_mask"][1, y, x] = 1
+        action = torch_cpu.tensor([[1, 0]])
+        _, log_prob, entropy, _ = policy.decision(tensor_observation(obs, "cpu"), action)
+        assert torch_cpu.isfinite(log_prob).all() and torch_cpu.isfinite(entropy).all()
+        assert policy.decode(action[0], obs, info, placement) == (1, y, x)

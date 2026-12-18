@@ -28,8 +28,8 @@ class ResearchPolicy(TowerDefenseEncoder):
         types, self.height, self.width = map(int, env.action_space.nvec)
         self.towers = types - 1
         self.cells = self.height * self.width
-        self.region_count = REGION_COUNT
-        self.is_hybrid = architecture == "hybrid"
+        self.region_count = 1 if architecture == "hybrid-one-region" else REGION_COUNT
+        self.is_hybrid = architecture in ("hybrid", "hybrid-one-region")
         self.value_head = nn.Linear(256, 1)
         if architecture == "flat" or self.is_hybrid:
             destinations = self.cells if architecture == "flat" else self.region_count
@@ -40,6 +40,8 @@ class ResearchPolicy(TowerDefenseEncoder):
             self.cell_head = nn.Linear(256, cell_outputs)
 
         regions = torch.from_numpy(region_grid(self.height, self.width).ravel())
+        if self.region_count == 1:
+            regions.zero_()
         self.register_buffer("regions", regions, persistent=False)
 
     def actor_parameter_count(self):
@@ -132,6 +134,7 @@ class ResearchPolicy(TowerDefenseEncoder):
         if tower == 0:
             return WAIT
         if self.is_hybrid:
-            return placement.choose(obs, info, tower=tower, region=destination)
+            region = None if self.region_count == 1 else destination
+            return placement.choose(obs, info, tower=tower, region=region)
         y, x = divmod(destination, self.width)
         return tower, y, x
