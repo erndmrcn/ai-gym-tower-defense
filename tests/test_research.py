@@ -10,6 +10,7 @@ from ai_gym_td.research_env import (
 )
 
 from ai_gym_td.research_eval import evaluate_research, placement_metrics
+from ai_gym_td.research_report import evaluation_rows, learning_auc, paired_budget_rows
 
 
 @pytest.mark.parametrize("map_name", MAPS)
@@ -229,3 +230,106 @@ def test_shared_autoregressive_can_change_cell_preference_by_tower(torch_cpu):
         assert score(2, 0) < score(2, 1)
         assert score(1, 2) == float("-inf")
     assert policy.actor_parameter_count() < ResearchPolicy(env, "autoregressive").actor_parameter_count()
+
+
+def test_auc_uses_shared_interval():
+    runs = [
+        {"learning_curve": [{"step": 10, "reward": 0}, {"step": 30, "reward": 20}]},
+        {"learning_curve": [{"step": 20, "reward": 10}, {"step": 40, "reward": 10}]},
+    ]
+    assert learning_auc(runs) == ((20, 30), [150.0, 100.0])
+
+def test_report_requires_paired_eval_seeds():
+    def report(training_seed, eval_seed, reward):
+        return {
+            "policy": "flat", "training_seed": training_seed, "max_episode_steps": 8000,
+            "episodes": [{"map": "spiral", "seed": eval_seed, "reward": reward,
+                          "phase": "lost", "truncated": False}],
+        }
+
+    rows = evaluation_rows([report(1, 100, 1), report(2, 100, 3)])
+    assert rows[0]["mean_reward"] == 2
+    assert rows[0]["sd_reward"] == pytest.approx(2 ** 0.5)
+    with pytest.raises(ValueError, match="matching evaluation seeds"):
+        evaluation_rows([report(1, 100, 1), report(2, 101, 3)])
+
+def test_report_rejects_mixed_training_budgets():
+    def report(seed, steps):
+        return {
+            "policy": "flat", "training_seed": seed, "max_episode_steps": 12000,
+            "protocol": "balanced-routes-v1", "training_steps": steps,
+            "map_steps": {"s_curve": steps // 2, "straight": steps // 2},
+            "episodes": [{"map": "spiral", "seed": 149, "reward": 1,
+                          "phase": "won", "truncated": False}],
+        }
+
+    with pytest.raises(ValueError, match="training budgets"):
+        evaluation_rows([report(1, 50000), report(2, 5000)])
+
+def test_report_writes_paired_training_seed_effects(tmp_path):
+    import csv
+    import json
+
+    from ai_gym_td.research_report import write_report
+
+    for training_seed, base_hp, range_hp in ((1, 5, 11), (2, 10, 8)):
+        for masked, hp in ((False, base_hp), (True, range_hp)):
+            report = {
+                "policy": "flat", "training_seed": training_seed, "max_episode_steps": 12000,
+                "range_mask": masked, "training_range_mask": masked,
+                "episodes": [{"map": "spiral", "seed": 149, "base_hp": hp,
+                              "phase": "won", "truncated": False}],
+            }
+            (tmp_path / f"{training_seed}-{masked}.eval.json").write_text(json.dumps(report))
+    write_report([tmp_path], tmp_path / "report")
+    with (tmp_path / "report" / "paired-mask-effects.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert [int(row["training_seed"]) for row in rows] == [1, 2]
+    assert [float(row["delta_base_hp"]) for row in rows] == [6, -2]
+
+def test_budget_report_pairs_matched_seed_and_cap():
+    base = {
+        "policy": "flat", "training_seed": 1, "max_episode_steps": 12000, "spending_cap": 500,
+        "episodes": [{"map": "spiral", "seed": 149, "phase": "lost", "truncated": False, "base_hp": 0}],
+    }
+    retrained = {**base, "training_spending_cap": 500, "episodes": [
+        {**base["episodes"][0], "phase": "won", "base_hp": 20},
+    ]}
+    unmatched = {**retrained, "training_seed": 2}
+    comparison = evaluation_rows([base, retrained, unmatched])
+    assert len(comparison) == 2
+    rows = paired_budget_rows([base, retrained, unmatched])
+    assert len(rows) == 1
+    assert rows[0]["delta_win_rate"] == 1
+    assert rows[0]["delta_base_hp"] == 20
+
+def test_validation_does_not_change_training_weights(torch_cpu):
+    from ai_gym_td.research_train import TrainingConfig, train_research
+
+    torch = torch_cpu
+    options = dict(total_steps=10, rollout_steps=4, max_episode_steps=3, epochs=1)
+    baseline = train_research(TrainingConfig("flat", **options))
+    calls = []
+
+    def validate(step, payload):
+        torch.manual_seed(991)
+        torch.rand(100)
+        calls.append((step, sum(payload["map_steps"].values())))
+        return {"step": step}
+
+    actual = train_research(
+        TrainingConfig("flat", validation_steps=(0, 4, 10), **options), on_checkpoint=validate,
+    )
+    assert calls == [(0, 0), (4, 4), (10, 10)]
+    assert [point["step"] for point in actual["validation_curve"]] == [0, 4, 10]
+    assert actual["map_steps"] == {"s_curve": 5, "straight": 5}
+    for key, weight in baseline["weights"].items():
+        torch.testing.assert_close(weight, actual["weights"][key], rtol=0, atol=0)
+
+def test_validation_auc_requires_matched_step_grid():
+    from ai_gym_td.research_report import validation_auc
+
+    curve = [{"step": 0, "mean_reward": 0}, {"step": 4, "mean_reward": 2}, {"step": 10, "mean_reward": 2}]
+    assert validation_auc(curve, [0, 4, 10]) == 16
+    with pytest.raises(ValueError, match="validation steps"):
+        validation_auc(curve[::2], [0, 4, 10])

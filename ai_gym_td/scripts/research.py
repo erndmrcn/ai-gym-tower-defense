@@ -4,6 +4,7 @@ import argparse
 import json
 import platform
 from pathlib import Path
+from statistics import mean
 from uuid import uuid4
 
 from ai_gym_td.research_env import (
@@ -44,6 +45,7 @@ def main():
     train.add_argument("--range-mask", action="store_true")
     train.add_argument("--spending-cap", type=int, help="Maximum total gold spent on builds per episode.")
     train.add_argument("--log-every", type=positive_int, default=4096, help="Progress interval in environment steps.")
+    train.add_argument("--validate", action="store_true", help="Evaluate fixed scenarios at rollout checkpoints.")
     evaluate = commands.add_parser("eval")
     evaluate.add_argument("--checkpoint", type=Path, help="Omit to use the greedy heuristic.")
     evaluate.add_argument("--map", choices=(*MAPS, "train", "test"), default="test")
@@ -65,9 +67,19 @@ def main():
                              help="Scoring rule for Greedy without a checkpoint.")
         command.add_argument("--range-mask", action=argparse.BooleanOptionalAction, default=None,
                              help="Restrict placements to route reach. Defaults to checkpoint setting.")
+    report = commands.add_parser("report")
+    report.add_argument("--runs", type=Path, nargs="+", required=True, help="Directories with study JSON files.")
+    report.add_argument("--out", type=Path, required=True, help="Directory for report artifacts.")
     args = parser.parse_args()
     if args.command in ("eval", "train") and args.spending_cap is not None and args.spending_cap < 0:
         parser.error("--spending-cap must be non-negative")
+
+    if args.command == "report":
+        from ai_gym_td.research_report import write_report
+
+        write_report(args.runs, args.out)
+        print(f"Saved comparison artifacts in {args.out}")
+        return
 
     if args.command == "train" or args.checkpoint:
         import torch
@@ -81,6 +93,36 @@ def main():
         args.out.parent.mkdir(parents=True, exist_ok=True)
         if args.out.exists() or args.out.with_suffix(".training.json").exists():
             parser.error("Training output already exists; choose a new output path")
+        validation_steps = tuple(sorted({
+            0, args.steps, *(target // args.rollout_steps * args.rollout_steps
+                             for target in (10240, 25600, 50176, 75008) if target < args.steps),
+        })) if args.validate else ()
+        # The near-50k checkpoint preserves a full rollout on the 100k schedule.
+        validation_dir = args.out.parent.parent / "validation" / args.out.stem
+
+        def validate(step, snapshot):
+            result = evaluate_research(
+                TRAIN_MAPS, range(10001, 10004), args.max_episode_steps, snapshot,
+                range_mask=args.range_mask, spending_cap=args.spending_cap, policy_seed_offset=1_000_000,
+            )
+            if any(row["invalid_actions"] for row in result["episodes"]):
+                raise RuntimeError("Validation produced an invalid action")
+            maps = result["maps"]
+            for name, metrics in maps.items():
+                episodes = [row for row in result["episodes"] if row["map"] == name]
+                for field in ("opening_gold_spent", "opening_off_route_gold", "opening_off_route_build_rate",
+                              "wave_3_completed", "wave_3_hp"):
+                    known = [row[field] for row in episodes if row[field] is not None]
+                    metrics[f"mean_{field}"] = mean(known) if known else None
+            point = {"step": step, "maps": maps, "mean_reward": mean(m["mean_reward"] for m in maps.values())}
+            write_json(validation_dir / f"step-{step:06d}.validation.json", {
+                **result, **point, "run_id": run_id, "map_steps": snapshot["map_steps"],
+                "config": snapshot["config"], "environment_seeds": list(range(10001, 10004)),
+                "policy_seed_offset": 1_000_000,
+            })
+            print(f"{args.policy} seed={args.seed} validation {step}/{args.steps}: {point['mean_reward']:+.2f}", flush=True)
+            return point
+
         def progress(steps, latest_episode):
             nonlocal next_log
             if steps < next_log and steps != args.steps:
@@ -97,7 +139,8 @@ def main():
             rollout_steps=args.rollout_steps, max_episode_steps=args.max_episode_steps,
             range_mask=args.range_mask,
             spending_cap=args.spending_cap,
-        ), on_rollout=progress)
+            validation_steps=validation_steps,
+        ), on_rollout=progress, on_checkpoint=validate if args.validate else None)
         payload["run_id"] = run_id
         payload["runtime"] = {"python": platform.python_version(), "torch": str(torch.__version__)}
         torch.save(payload, args.out)
