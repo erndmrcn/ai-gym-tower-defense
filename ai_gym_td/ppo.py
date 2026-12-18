@@ -36,8 +36,8 @@ from ai_gym_td.env import TowerDefenseEnv
 # ---- Agent ------------------------------------------------------------------
 
 
-class TowerDefensePPOAgent(nn.Module):
-    """CNN + MLP actor-critic with action masking."""
+class TowerDefenseEncoder(nn.Module):
+    """Shared CNN and MLP for spatial and global observations."""
 
     def __init__(self, env: TowerDefenseEnv):
         super().__init__()
@@ -45,8 +45,6 @@ class TowerDefensePPOAgent(nn.Module):
         grid_shape = obs_space["grid"].shape   # (H, W, C)
         H, W, C = grid_shape
         global_dim = obs_space["global"].shape[0]
-        md = env.action_space.nvec  # [T+1, H, W]
-        self.action_dims = tuple(int(d) for d in md)
 
         # CNN over spatial grid. Channels-first for PyTorch.
         self.cnn = nn.Sequential(
@@ -67,12 +65,6 @@ class TowerDefensePPOAgent(nn.Module):
             nn.Linear(cnn_out + global_dim, 256),
             nn.ReLU(),
         )
-        # One head per action dimension.
-        self.policy_heads = nn.ModuleList(
-            [nn.Linear(256, d) for d in self.action_dims]
-        )
-        self.value_head = nn.Linear(256, 1)
-
     def _features(self, obs: dict) -> torch.Tensor:
         grid = obs["grid"]          # (B, H, W, C) or (H, W, C)
         glob = obs["global"]        # (B, G) or (G,)
@@ -84,6 +76,16 @@ class TowerDefensePPOAgent(nn.Module):
         cnn = self.cnn(grid)
         x = torch.cat([cnn, glob], dim=1)
         return self.fc(x)
+
+
+class TowerDefensePPOAgent(TowerDefenseEncoder):
+    """Legacy actor-critic compatible with existing checkpoints."""
+
+    def __init__(self, env: TowerDefenseEnv):
+        super().__init__(env)
+        self.action_dims = tuple(int(d) for d in env.action_space.nvec)
+        self.policy_heads = nn.ModuleList(nn.Linear(256, d) for d in self.action_dims)
+        self.value_head = nn.Linear(256, 1)
 
     def get_value(self, obs: dict) -> torch.Tensor:
         return self.value_head(self._features(obs)).squeeze(-1)
