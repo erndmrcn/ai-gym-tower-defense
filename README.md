@@ -143,6 +143,23 @@ Global features (length-6 vector): `gold_norm`, `lives_norm`, `wave_norm`, `phas
 
 ## Training
 
+### Resource-allocation study
+
+The research environment provides four named maps, a reproducible seed, optional
+route-range and episode spending constraints, and two Greedy scoring rules.
+Coverage Greedy uses marginal route coverage and damage per gold. Combat Greedy
+is an optional live-enemy scoring rule.
+
+```bash
+python -m pip install -e ".[viewer,dev]"
+python -m ai_gym_td.scripts.research eval --map chokepoint --episodes 1 --seed 149 --out runs/demo/greedy.eval.json
+python -m ai_gym_td.scripts.research watch --map chokepoint --seed 149
+```
+
+Space pauses, Left/Right changes speed, click inspects a tower, R replays the same
+seed and Esc quits. Use `--greedy-scorer combat` to compare the other scoring rule.
+Use `--range-mask` to exclude towers with no positive-length route coverage.
+
 ### PPO
 
 ```bash

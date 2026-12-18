@@ -9,6 +9,8 @@ from ai_gym_td.research_env import (
     MAPS, POLICIES, TEST_MAPS, TRAIN_MAPS, WAIT, PlacementHeuristic, make_scenario,
 )
 
+from ai_gym_td.research_eval import evaluate_research, placement_metrics
+
 
 @pytest.mark.parametrize("map_name", MAPS)
 def test_research_scenarios_are_seeded_gym_envs(map_name):
@@ -60,3 +62,44 @@ def test_combat_greedy_can_choose_cannon_against_a_cluster():
     assert action[0] == 2
     assert obs["action_mask"][action]
     assert env.step(action)[4]["placed_tower"]
+
+
+def test_legal_tower_can_be_out_of_range():
+    env = make_scenario("straight", 20)
+    placement = PlacementHeuristic(env)
+    obs, _ = env.reset(seed=1)
+    y, x = np.argwhere(obs["action_mask"][1] & ~placement.coverage[0].any(axis=-1))[0]
+    _, _, _, _, info = env.step((1, y, x))
+    metrics = placement_metrics(env, placement)
+    assert not info["invalid_action"]
+    assert metrics["off_path_towers"] == metrics["never_fired_towers"] == 1
+    assert metrics["path_coverage"] == 0
+    assert metrics["placements"][0]["path_cells_in_range"] == 0
+
+    masked = make_scenario("straight", 20, range_mask=True)
+    obs, _ = masked.reset(seed=1)
+    assert not obs["action_mask"][1, y, x]
+    assert obs["action_mask"][WAIT]
+    _, _, _, _, info = masked.step((1, y, x))
+    assert info["invalid_action"]
+    assert info["gold"] == masked.cfg.starting_gold
+
+def test_greedy_gif_and_metrics(tmp_path):
+    from PIL import Image
+
+    gif = tmp_path / "replay.gif"
+    report = evaluate_research(TRAIN_MAPS[:1], [100], 8, gif=gif)
+    row = report["episodes"][0]
+    assert row["gold_spent"] == sum(row["spending_per_wave"].values()) > 0
+    assert row["invalid_actions"] == 0
+    assert row["off_path_towers"] == 0
+    assert row["path_coverage"] > 0
+    with Image.open(gif) as replay:
+        assert replay.n_frames > 1
+
+@pytest.mark.parametrize("budget, expected", [(0, 0), (49, 25), (50, 50)])
+def test_spending_cap_is_reset_and_wait_stays_available(budget, expected):
+    result = evaluate_research(["straight"], [149, 150], 4, spending_cap=budget)
+    assert result["spending_cap"] == budget
+    assert [episode["gold_spent"] for episode in result["episodes"]] == [expected, expected]
+    assert not any(episode["invalid_actions"] for episode in result["episodes"])
