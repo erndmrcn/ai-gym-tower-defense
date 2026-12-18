@@ -6,11 +6,8 @@ clear ImportError only when `PygameViewer` is instantiated.
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
-from ai_gym_td.config import GameConfig, TILE_BASE, TILE_BLOCKED, TILE_GRASS, TILE_PATH, TILE_SPAWN
+from ai_gym_td.config import TILE_BASE, TILE_BLOCKED, TILE_GRASS, TILE_PATH, TILE_SPAWN, GameConfig
 from ai_gym_td.engine import TowerDefenseGame
-
 
 PALETTE = {
     TILE_GRASS: (52, 96, 58),
@@ -26,13 +23,11 @@ class PygameViewer:
 
     def __init__(self, config: GameConfig, cell_px: int = 36, hud_height: int = 56, caption: str = "AI Gym Tower Defense"):
         try:
-            import pygame  # noqa: F401
+            import pygame
         except ImportError as e:
             raise ImportError(
                 "PygameViewer requires pygame. Install with `pip install pygame`."
             ) from e
-        import pygame
-
         self.pygame = pygame
         self.cfg = config
         self.cell = cell_px
@@ -46,12 +41,14 @@ class PygameViewer:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("consolas", max(12, cell_px // 3))
 
-    def draw(self, game: TowerDefenseGame, fps: int = 30) -> None:
+    def draw(self, game: TowerDefenseGame, fps: int = 30, *, poll_events=True,
+             hud_lines=(), inspect_cell=None) -> None:
         pygame = self.pygame
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.close()
-                return
+        if poll_events:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.close()
+                    return
 
         self.screen.fill((20, 22, 28))
 
@@ -81,7 +78,8 @@ class PygameViewer:
             r = self.cell // 2 - 2
             pygame.draw.circle(self.screen, t.spec.color, (cx, cy), r)
             pygame.draw.circle(self.screen, (10, 10, 12), (cx, cy), r, 2)
-            if t.target_eid is not None:
+            show_range = inspect_cell == (t.x, t.y) if inspect_cell is not None else t.target_eid is not None
+            if show_range:
                 rr = int(t.spec.range * self.cell)
                 pygame.draw.circle(self.screen, t.spec.color, (cx, cy), rr, 1)
             label = self.font.render(t.spec.symbol, True, (20, 20, 24))
@@ -122,13 +120,17 @@ class PygameViewer:
         )
         label = self.font.render(hud_text, True, (240, 240, 240))
         self.screen.blit(label, (8, hud_y + 8))
-        if game.is_terminal:
+        for i, line in enumerate(hud_lines):
+            label = self.font.render(line, True, (220, 230, 245))
+            self.screen.blit(label, (8, hud_y + 28 + 19 * i))
+        if game.is_terminal and not hud_lines:
             msg = "VICTORY" if game.phase == TowerDefenseGame.WON else "DEFEAT"
             big = self.font.render(msg, True, (255, 220, 80))
             self.screen.blit(big, ((self.W - big.get_width()) // 2, hud_y + 28))
 
         pygame.display.flip()
-        self.clock.tick(fps)
+        if fps:
+            self.clock.tick(fps)
 
     def close(self) -> None:
         try:
