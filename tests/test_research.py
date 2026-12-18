@@ -203,3 +203,29 @@ def test_one_region_hybrid_can_decode_across_old_quadrants(torch_cpu):
         _, log_prob, entropy, _ = policy.decision(tensor_observation(obs, "cpu"), action)
         assert torch_cpu.isfinite(log_prob).all() and torch_cpu.isfinite(entropy).all()
         assert policy.decode(action[0], obs, info, placement) == (1, y, x)
+
+
+def test_shared_autoregressive_can_change_cell_preference_by_tower(torch_cpu):
+    from ai_gym_td.research_policy import ResearchPolicy, tensor_observation
+
+    torch = torch_cpu
+    env = make_scenario("straight", 10)
+    obs, _ = env.reset(seed=149)
+    obs["action_mask"][1:] = 0
+    obs["action_mask"][1:3, 0, :2] = 1
+    obs["grid"][0, 0, 0] = 1
+    obs["grid"][0, 1, 0] = 0
+    policy = ResearchPolicy(env, "autoregressive-shared")
+    with torch.no_grad():
+        for param in policy.parameters():
+            param.zero_()
+        policy.cell_key.weight[0, 0] = 1
+        policy.tower_embedding.weight[0, 0] = 1
+        policy.tower_embedding.weight[1, 0] = -1
+        inp = tensor_observation(obs, "cpu")
+        def score(tower, cell):
+            return policy.decision(inp, torch.tensor([[tower, cell]]))[1].item()
+        assert score(1, 0) > score(1, 1)
+        assert score(2, 0) < score(2, 1)
+        assert score(1, 2) == float("-inf")
+    assert policy.actor_parameter_count() < ResearchPolicy(env, "autoregressive").actor_parameter_count()

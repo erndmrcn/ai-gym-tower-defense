@@ -7,8 +7,8 @@ from ai_gym_td.env import TowerDefenseEnv
 
 TRAIN_MAPS = ("s_curve", "straight")
 TEST_MAPS = ("chokepoint", "spiral")
-POLICIES = ('flat', 'independent', 'autoregressive', 'hybrid')
-STUDY_POLICIES = (*POLICIES, 'hybrid-one-region',)
+POLICIES = ("flat", "independent", "autoregressive", "hybrid")
+STUDY_POLICIES = (*POLICIES, "hybrid-one-region", "autoregressive-shared")
 GREEDY_SCORERS = ("coverage", "combat")
 GREEDY_LABELS = {"coverage": "greedy", "combat": "greedy-combat"}
 PROTOCOL = "balanced-routes-v1"

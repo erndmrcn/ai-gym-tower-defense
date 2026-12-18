@@ -178,6 +178,8 @@ python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map 
 
 `--policy hybrid-one-region` — One-region Hybrid isolates the contribution of region selection.
 
+`--policy autoregressive-shared` — Shared-cell Autoregressive uses a smaller tower-conditioned spatial scorer.
+
 ### PPO
 
 ```bash

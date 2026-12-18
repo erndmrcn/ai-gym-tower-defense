@@ -36,8 +36,18 @@ class ResearchPolicy(TowerDefenseEncoder):
             self.joint = nn.Linear(256, 1 + self.towers * destinations)
         else:
             self.tower_head = nn.Linear(256, types)
-            cell_outputs = self.cells * (self.towers if architecture == "autoregressive" else 1)
-            self.cell_head = nn.Linear(256, cell_outputs)
+            if architecture == "autoregressive-shared":
+                width = 32
+                self.cell_key = nn.Linear(env.observation_space["grid"].shape[-1] + 2, width)
+                self.cell_query = nn.Linear(256, width)
+                self.tower_embedding = nn.Embedding(self.towers, width)
+                y, x = torch.meshgrid(
+                    torch.linspace(-1, 1, self.height), torch.linspace(-1, 1, self.width), indexing="ij"
+                )
+                self.register_buffer("cell_coordinates", torch.stack((x, y), dim=-1), persistent=False)
+            else:
+                cell_outputs = self.cells * (self.towers if architecture == "autoregressive" else 1)
+                self.cell_head = nn.Linear(256, cell_outputs)
 
         regions = torch.from_numpy(region_grid(self.height, self.width).ravel())
         if self.region_count == 1:
@@ -47,6 +57,15 @@ class ResearchPolicy(TowerDefenseEncoder):
     def actor_parameter_count(self):
         return sum(p.numel() for name, p in self.named_parameters()
                    if name.startswith(("joint.", "tower_head.", "cell_", "tower_embedding.")))
+
+    def _cell_logits(self, features, obs):
+        if self.architecture != "autoregressive-shared":
+            return self.cell_head(features)
+        grid = obs["grid"]
+        coords = self.cell_coordinates.expand(grid.shape[0], -1, -1, -1)
+        keys = self.cell_key(torch.cat((grid, coords), dim=-1)).flatten(1, 2)
+        queries = self.cell_query(features).unsqueeze(1) + self.tower_embedding.weight
+        return queries @ keys.transpose(1, 2) / queries.shape[-1] ** 0.5
 
     def get_value(self, obs):
         return self.value_head(self._features(obs)).squeeze(-1)
@@ -78,7 +97,7 @@ class ResearchPolicy(TowerDefenseEncoder):
 
         tower_logits = self.tower_head(features)
         tower_mask = torch.cat((wait, legal.any(-1)), 1)
-        cell_logits = self.cell_head(features)
+        cell_logits = self._cell_logits(features, obs)
         if self.architecture == "independent" and not self.range_mask:
             # In this environment, all affordable towers share the same vacant cells.
             legal_cells = legal.any(1)
