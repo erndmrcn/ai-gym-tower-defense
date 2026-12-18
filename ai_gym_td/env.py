@@ -80,6 +80,7 @@ class TowerDefenseEnv(gym.Env):
         max_env_steps: int = 4000,
         auto_start_waves: bool = True,
         render_mode: Optional[str] = "rgb_array",
+        spending_cap: Optional[int] = None,
     ):
         super().__init__()
         self.cfg = config or GameConfig.default_20x12()
@@ -87,6 +88,10 @@ class TowerDefenseEnv(gym.Env):
         self.max_env_steps = max_env_steps
         self.auto_start_waves = auto_start_waves
         self.render_mode = render_mode
+        if spending_cap is not None and spending_cap < 0:
+            raise ValueError("Spending cap must be non-negative")
+        self.spending_cap = spending_cap
+        self.gold_spent = 0
 
         self.game = TowerDefenseGame(self.cfg)
         self._tower_names: Tuple[str, ...] = tuple(sorted(self.cfg.towers.keys()))
@@ -123,8 +128,9 @@ class TowerDefenseEnv(gym.Env):
         super().reset(seed=seed)
         self.game.reset(seed=seed)
         self._step_count = 0
+        self.gold_spent = 0
         obs = self._observe()
-        info = self._base_info()
+        info = self._base_info(obs["action_mask"])
         return obs, info
 
     def step(self, action):
@@ -136,6 +142,7 @@ class TowerDefenseEnv(gym.Env):
         reward = 0.0
         # 1. Try to apply the action (only during non-terminal states).
         placed = False
+        events_accum: List = []
         invalid = False
         if not self.game.is_terminal:
             if tower_idx == 0:
@@ -143,25 +150,24 @@ class TowerDefenseEnv(gym.Env):
                 pass
             elif 1 <= tower_idx <= len(self._tower_names):
                 name = self._tower_names[tower_idx - 1]
-                tid = self.game.build_tower(x, y, name)
+                tid = self._build_tower(x, y, name, tower_idx)
                 if tid is None:
                     invalid = True
                     reward += self.cfg.rewards.invalid_action
                 else:
                     placed = True
+                    events_accum.append(BuildEvent(tid, name, x, y, self.cfg.towers[name].cost))
             else:
                 invalid = True
                 reward += self.cfg.rewards.invalid_action
-        self.game.invalid_action_this_step = invalid
-
         # 2. Advance the engine.
         dt = 1.0 / self.cfg.tick_rate
-        events_accum: List = []
         for _ in range(self.steps_per_action):
             if self.game.is_terminal:
                 break
             self.game.step(dt)
             events_accum.extend(self.game.events_this_step)
+        self.game.invalid_action_this_step = invalid
 
         # 3. Shape reward from events.
         rew_cfg = self.cfg.rewards
@@ -187,7 +193,7 @@ class TowerDefenseEnv(gym.Env):
             truncated = True
 
         obs = self._observe()
-        info = self._base_info(events=events_accum, placed=placed, invalid=invalid)
+        info = self._base_info(obs["action_mask"], events=events_accum, placed=placed, invalid=invalid)
         if self.render_mode == "human":
             self.render()
         return obs, float(reward), terminated, truncated, info
@@ -224,6 +230,15 @@ class TowerDefenseEnv(gym.Env):
 
     # ---- helpers --------------------------------------------------------
 
+    def _build_tower(self, x, y, name, tower_idx):
+        cost = self.cfg.towers[name].cost
+        if self.spending_cap is not None and self.gold_spent + cost > self.spending_cap:
+            return None
+        tid = self.game.build_tower(x, y, name)
+        if tid is not None:
+            self.gold_spent += cost
+        return tid
+
     def action_masks(self) -> np.ndarray:
         """Boolean mask: True where the action is currently legal."""
         mask = np.zeros(
@@ -234,18 +249,15 @@ class TowerDefenseEnv(gym.Env):
         mask[0, :, :] = 1
         if self.game.is_terminal:
             return mask
+        vacant = np.asarray(self.game.grid) == TILE_GRASS
+        for tower in self.game.towers.values():
+            vacant[tower.y, tower.x] = False
         for ti, name in enumerate(self._tower_names, start=1):
-            spec = self.cfg.towers[name]
-            affordable = self.game.gold >= spec.cost
-            if not affordable:
-                continue
-            for y in range(self.cfg.height):
-                for x in range(self.cfg.width):
-                    if self.game.grid[y][x] != TILE_GRASS:
-                        continue
-                    if self.game._tower_at(x, y) is not None:
-                        continue
-                    mask[ti, y, x] = 1
+            cost = self.cfg.towers[name].cost
+            if self.game.gold >= cost and (
+                self.spending_cap is None or self.gold_spent + cost <= self.spending_cap
+            ):
+                mask[ti] = vacant
         return mask
 
     def skip_build_phase(self) -> None:
@@ -319,17 +331,18 @@ class TowerDefenseEnv(gym.Env):
             dtype=np.float32,
         )
 
-    def _base_info(self, events=None, placed=False, invalid=False) -> Dict[str, Any]:
+    def _base_info(self, action_mask, events=None, placed=False, invalid=False) -> Dict[str, Any]:
         return {
             "phase": self.game.phase,
             "gold": self.game.gold,
+            "gold_spent": self.gold_spent,
             "lives": self.game.lives,
             "wave": self.game.wave_number,
             "tick": self.game.tick,
             "placed_tower": placed,
             "invalid_action": invalid,
             "events": events or [],
-            "action_mask": self.action_masks(),
+            "action_mask": action_mask,
             "snapshot": self.game.snapshot(),
         }
 
