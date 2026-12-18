@@ -145,40 +145,87 @@ Global features (length-6 vector): `gold_norm`, `lives_norm`, `wave_norm`, `phas
 
 ### Resource-allocation study
 
-The research environment provides four named maps, a reproducible seed, optional
-route-range and episode spending constraints, and two Greedy scoring rules.
-Coverage Greedy uses marginal route coverage and damage per gold. Combat Greedy
-is an optional live-enemy scoring rule.
+This fork extends the original [AI Gym Tower Defense](https://github.com/DJLougen/ai-gym-tower-defense)
+with a controlled study of resource allocation and PPO action representations.
+All learned agents share the simulator, reward, observation encoder and PPO
+training loop.
+
+| Policy | Action representation |
+|---|---|
+| Coverage Greedy | Fixed marginal route-coverage and damage-per-gold heuristic |
+| Flat | Joint tower/cell categorical with WAIT |
+| Independent | Separate tower and cell heads |
+| Autoregressive | Tower choice followed by a conditional cell choice |
+| Hybrid | Joint tower/region choice followed by Coverage placement |
+| Hybrid (one region) | Tower choice followed by board-wide Coverage placement |
+| Shared-cell Autoregressive | Tower-conditioned spatial scorer with shared cell features |
+
+The training maps are S-curve and straight. Chokepoint and spiral are held
+out of training. The final cohort uses three training seeds per PPO variant
+and 100,000 decisions per run (50,000 per training map).
+
+#### Install and run
 
 ```bash
-python -m pip install -e ".[viewer,dev]"
-python -m ai_gym_td.scripts.research eval --map chokepoint --episodes 1 --seed 149 --out runs/demo/greedy.eval.json
+python -m pip install -e ".[rl,viewer,dev]"
+python -m pytest -q
+
+# Watch the fixed Coverage Greedy policy live.
 python -m ai_gym_td.scripts.research watch --map chokepoint --seed 149
+
+# Short training example; use a new output path for each run.
+python -m ai_gym_td.scripts.research train --policy hybrid --seed 1 --steps 1024 --out runs/demo/hybrid.pt
+
+# Evaluate and watch the saved model.
+python -m ai_gym_td.scripts.research eval --checkpoint runs/demo/hybrid.pt --map test --seed 149 --episodes 5 --max-episode-steps 12000 --out runs/demo/hybrid.eval.json
+python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/hybrid.pt --map chokepoint --seed 149
 ```
 
-Space pauses, Left/Right changes speed, click inspects a tower, R replays the same
-seed and Esc quits. Use `--greedy-scorer combat` to compare the other scoring rule.
-Use `--range-mask` to exclude towers with no positive-length route coverage.
+Use Space to pause, Left/Right to change playback speed (0.25× to 8×), click
+a tower to inspect range and shots, R to replay the seed, and Esc to exit.
+The spectator plays a saved policy at real-time speed by default.
 
-The learned policies share a CNN encoder, PPO optimizer and balanced map
-rollouts. The Flat policy scores WAIT and every tower/cell pair jointly.
+Use `--policy flat`, `independent`, `autoregressive`, `hybrid`,
+`hybrid-one-region` or `autoregressive-shared` to select an architecture.
+
+#### Controlled experiments and results
+
+Read the [final protocol](docs/experiments/final-protocol.md) for fixed validation
+and evaluation settings. The [completed results](docs/experiments/results/final-study-v2_100k/README.md)
+include per-episode metrics, aggregate tables, training configuration and
+validation curves. Reproduce the full cohort with:
 
 ```bash
-python -m pip install -e ".[rl,dev]"
-python -m ai_gym_td.scripts.research train --policy flat --seed 1 --steps 1024 --out runs/demo/flat.pt
-python -m ai_gym_td.scripts.research eval --checkpoint runs/demo/flat.pt --map test --out runs/demo/flat.eval.json
-python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map chokepoint
+python scripts/run_final_study.py --out runs/final-study-v2_100k --workers 6
 ```
 
-`--policy independent` — Independent uses separate tower and cell heads.
+The runner saves checkpoints, training metadata, validation and held-out
+evaluations under `runs/`. It reuses matching completed runs. The repository
+contains the study code and selected result tables. Checkpoints and full raw
+run directories are maintained locally.
 
-`--policy autoregressive` — Autoregressive chooses the cell conditional on the selected tower.
+To regenerate tables from completed runs:
 
-`--policy hybrid` — Hybrid selects a tower and one of four regions, then uses Coverage placement.
+```bash
+python -m ai_gym_td.scripts.research report --runs runs/final-study-v2_100k/train runs/final-study-v2_100k/eval --out runs/final-study-v2_100k/report
+```
 
-`--policy hybrid-one-region` — One-region Hybrid isolates the contribution of region selection.
+#### Optional ablations
 
-`--policy autoregressive-shared` — Shared-cell Autoregressive uses a smaller tower-conditioned spatial scorer.
+- `--range-mask` restricts tower placement to positive-length route coverage.
+  Exact tangency is excluded. Train and evaluate both mask conditions using
+  equal step budgets and matched seeds to compare learning and inference.
+- `--spending-cap 500` limits cumulative build spending in train or eval.
+  Pass the cap explicitly at evaluation, even for a cap-trained checkpoint.
+- `--greedy-scorer combat` selects a fixed snapshot scoring rule for Greedy
+  in eval or watch. It considers remaining HP, armor, splash, chain and slow
+  support. Coverage remains the default and is shared by both Hybrid variants.
+
+The final 100k study uses base legality and no spending cap. The earlier
+50k mask and budget experiments are separate cohorts. Evaluation records
+tower reach, zero-shot towers, invalid actions, reward, waves, base HP,
+per-wave spending, kills per gold and WAIT. Compare learning from fixed
+validation rather than episode-end returns on mixed training maps.
 
 ### PPO
 

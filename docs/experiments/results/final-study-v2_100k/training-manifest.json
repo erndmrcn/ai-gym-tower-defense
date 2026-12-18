@@ -1,0 +1,686 @@
+[
+  {
+    "config": {
+      "architecture": "autoregressive-shared",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 9989,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 162.94212816700008,
+    "validation_wall_seconds": 93.76733454099998,
+    "run_id": "443a1ef37d3541099f0b919c0947e487"
+  },
+  {
+    "config": {
+      "architecture": "autoregressive-shared",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 9989,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 164.805056376,
+    "validation_wall_seconds": 100.10237554,
+    "run_id": "f88ede0d62f64302823a5310a4f9200e"
+  },
+  {
+    "config": {
+      "architecture": "autoregressive-shared",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 9989,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 164.36772383500002,
+    "validation_wall_seconds": 92.68713541499997,
+    "run_id": "ce7988801d094b9692beefd094a29943"
+  },
+  {
+    "config": {
+      "architecture": "autoregressive",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 248005,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 171.8066225,
+    "validation_wall_seconds": 87.55932437500002,
+    "run_id": "82e3f288fdf44f668e4d871a83522744"
+  },
+  {
+    "config": {
+      "architecture": "autoregressive",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 248005,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 177.29027150000005,
+    "validation_wall_seconds": 113.73272491699996,
+    "run_id": "68dcee5817a14c76b537eb27c8de4e57"
+  },
+  {
+    "config": {
+      "architecture": "autoregressive",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 248005,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 168.62652721,
+    "validation_wall_seconds": 89.86721329,
+    "run_id": "e61844bb92c84f42855e32e514bce0e4"
+  },
+  {
+    "config": {
+      "architecture": "flat",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 246977,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 168.656585458,
+    "validation_wall_seconds": 84.66893133300003,
+    "run_id": "d3c40013f8a440cab691ca85b5ad678b"
+  },
+  {
+    "config": {
+      "architecture": "flat",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 246977,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 166.09134496,
+    "validation_wall_seconds": 88.585191124,
+    "run_id": "bb8edd60381b4755b65fe2eff6afbf97"
+  },
+  {
+    "config": {
+      "architecture": "flat",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 246977,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 167.160272626,
+    "validation_wall_seconds": 85.08941583200001,
+    "run_id": "13c6f7c9b307416bbf5fa17c3d86d125"
+  },
+  {
+    "config": {
+      "architecture": "hybrid-one-region",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 1285,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 152.754165875,
+    "validation_wall_seconds": 117.91652099999999,
+    "run_id": "0a7b102e912f4f15825ca466a5604316"
+  },
+  {
+    "config": {
+      "architecture": "hybrid-one-region",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 1285,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 150.79705083299996,
+    "validation_wall_seconds": 109.08094687500004,
+    "run_id": "6f519d001f4b414f91a8ad169858b340"
+  },
+  {
+    "config": {
+      "architecture": "hybrid-one-region",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 1285,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 149.52877350099993,
+    "validation_wall_seconds": 110.53079974900002,
+    "run_id": "2a727a4e21a24cf0a87905ee69069d95"
+  },
+  {
+    "config": {
+      "architecture": "hybrid",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 4369,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 164.79230712399993,
+    "validation_wall_seconds": 120.58633000100006,
+    "run_id": "1f5d34c6641547648807ef16ed3e96b1"
+  },
+  {
+    "config": {
+      "architecture": "hybrid",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 4369,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 168.02674658399997,
+    "validation_wall_seconds": 137.18000070800002,
+    "run_id": "6dc9e51735a640569f740e1be3c1a639"
+  },
+  {
+    "config": {
+      "architecture": "hybrid",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 4369,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 165.95918429200003,
+    "validation_wall_seconds": 130.69021833299996,
+    "run_id": "1d971aa66a3d45ba9d080a4f8478c554"
+  },
+  {
+    "config": {
+      "architecture": "independent",
+      "seed": 1,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 62965,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 173.043086998,
+    "validation_wall_seconds": 102.67034504400002,
+    "run_id": "591dc61bc2ae425db8548e56f0db9631"
+  },
+  {
+    "config": {
+      "architecture": "independent",
+      "seed": 2,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 62965,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 173.950774833,
+    "validation_wall_seconds": 111.66398254200001,
+    "run_id": "e8d53f24b1214e4a8a2dbd531d25b3e4"
+  },
+  {
+    "config": {
+      "architecture": "independent",
+      "seed": 3,
+      "total_steps": 100000,
+      "rollout_steps": 256,
+      "max_episode_steps": 12000,
+      "learning_rate": 0.00025,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "epochs": 4,
+      "minibatch": 64,
+      "range_mask": false,
+      "spending_cap": null,
+      "validation_steps": [
+        0,
+        10240,
+        25600,
+        50176,
+        75008,
+        100000
+      ]
+    },
+    "protocol": "balanced-routes-v1",
+    "steps": 100000,
+    "map_steps": {
+      "s_curve": 50000,
+      "straight": 50000
+    },
+    "actor_parameters": 62965,
+    "runtime": {
+      "python": "3.9.6",
+      "torch": "2.8.0"
+    },
+    "training_wall_seconds": 172.47751920999997,
+    "validation_wall_seconds": 106.43095608100003,
+    "run_id": "1f8ff179fab64993bd41ac3c3ea53833"
+  }
+]

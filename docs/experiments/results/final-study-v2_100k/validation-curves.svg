@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<rect width="900" height="470" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#172033">
+<text x="70" y="25" font-size="20">Validation return by environment step</text>
+<text x="70" y="47">Each line is one training seed.</text>
+<path d="M70 390H830 M70 75V390" stroke="#e5e7eb"/>
+<text x="62" y="394" text-anchor="end">3.5</text>
+<text x="70" y="411" text-anchor="middle">0</text>
+<path d="M70 327H830 M222 75V390" stroke="#e5e7eb"/>
+<text x="62" y="331" text-anchor="end">16.5</text>
+<text x="222" y="411" text-anchor="middle">20,000</text>
+<path d="M70 264H830 M374 75V390" stroke="#e5e7eb"/>
+<text x="62" y="268" text-anchor="end">29.6</text>
+<text x="374" y="411" text-anchor="middle">40,000</text>
+<path d="M70 201H830 M526 75V390" stroke="#e5e7eb"/>
+<text x="62" y="205" text-anchor="end">42.6</text>
+<text x="526" y="411" text-anchor="middle">60,000</text>
+<path d="M70 138H830 M678 75V390" stroke="#e5e7eb"/>
+<text x="62" y="142" text-anchor="end">55.7</text>
+<text x="678" y="411" text-anchor="middle">80,000</text>
+<path d="M70 75H830 M830 75V390" stroke="#e5e7eb"/>
+<text x="62" y="79" text-anchor="end">68.7</text>
+<text x="830" y="411" text-anchor="middle">100,000</text>
+<polyline points="70.00,294.10 147.82,237.57 264.56,159.31 451.34,298.61 640.06,304.00 830.00,301.35" fill="none" stroke="#a21caf" opacity=".7">
+<title>autoregressive-shared seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="294.10" r="2" fill="#a21caf"/>
+<circle cx="147.82" cy="237.57" r="2" fill="#a21caf"/>
+<circle cx="264.56" cy="159.31" r="2" fill="#a21caf"/>
+<circle cx="451.34" cy="298.61" r="2" fill="#a21caf"/>
+<circle cx="640.06" cy="304.00" r="2" fill="#a21caf"/>
+<circle cx="830.00" cy="301.35" r="2" fill="#a21caf"/>
+<polyline points="70.00,232.66 147.82,169.93 264.56,166.39 451.34,170.82 640.06,294.90 830.00,232.90" fill="none" stroke="#a21caf" opacity=".7">
+<title>autoregressive-shared seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="232.66" r="2" fill="#a21caf"/>
+<circle cx="147.82" cy="169.93" r="2" fill="#a21caf"/>
+<circle cx="264.56" cy="166.39" r="2" fill="#a21caf"/>
+<circle cx="451.34" cy="170.82" r="2" fill="#a21caf"/>
+<circle cx="640.06" cy="294.90" r="2" fill="#a21caf"/>
+<circle cx="830.00" cy="232.90" r="2" fill="#a21caf"/>
+<polyline points="70.00,294.02 147.82,158.42 264.56,230.00 451.34,161.96 640.06,162.85 830.00,377.52" fill="none" stroke="#a21caf" opacity=".7">
+<title>autoregressive-shared seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#a21caf"/>
+<circle cx="147.82" cy="158.42" r="2" fill="#a21caf"/>
+<circle cx="264.56" cy="230.00" r="2" fill="#a21caf"/>
+<circle cx="451.34" cy="161.96" r="2" fill="#a21caf"/>
+<circle cx="640.06" cy="162.85" r="2" fill="#a21caf"/>
+<circle cx="830.00" cy="377.52" r="2" fill="#a21caf"/>
+<polyline points="70.00,294.02 147.82,308.19 264.56,377.52 451.34,390.00 640.06,305.77 830.00,301.35" fill="none" stroke="#2563eb" opacity=".7">
+<title>autoregressive seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#2563eb"/>
+<circle cx="147.82" cy="308.19" r="2" fill="#2563eb"/>
+<circle cx="264.56" cy="377.52" r="2" fill="#2563eb"/>
+<circle cx="451.34" cy="390.00" r="2" fill="#2563eb"/>
+<circle cx="640.06" cy="305.77" r="2" fill="#2563eb"/>
+<circle cx="830.00" cy="301.35" r="2" fill="#2563eb"/>
+<polyline points="70.00,294.02 147.82,235.96 264.56,168.16 451.34,163.73 640.06,234.43 830.00,226.70" fill="none" stroke="#2563eb" opacity=".7">
+<title>autoregressive seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#2563eb"/>
+<circle cx="147.82" cy="235.96" r="2" fill="#2563eb"/>
+<circle cx="264.56" cy="168.16" r="2" fill="#2563eb"/>
+<circle cx="451.34" cy="163.73" r="2" fill="#2563eb"/>
+<circle cx="640.06" cy="234.43" r="2" fill="#2563eb"/>
+<circle cx="830.00" cy="226.70" r="2" fill="#2563eb"/>
+<polyline points="70.00,294.02 147.82,314.63 264.56,301.83 451.34,302.07 640.06,302.23 830.00,302.23" fill="none" stroke="#2563eb" opacity=".7">
+<title>autoregressive seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#2563eb"/>
+<circle cx="147.82" cy="314.63" r="2" fill="#2563eb"/>
+<circle cx="264.56" cy="301.83" r="2" fill="#2563eb"/>
+<circle cx="451.34" cy="302.07" r="2" fill="#2563eb"/>
+<circle cx="640.06" cy="302.23" r="2" fill="#2563eb"/>
+<circle cx="830.00" cy="302.23" r="2" fill="#2563eb"/>
+<polyline points="70.00,237.65 147.82,303.68 264.56,234.51 451.34,299.65 640.06,300.54 830.00,301.35" fill="none" stroke="#047857" opacity=".7">
+<title>flat seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="237.65" r="2" fill="#047857"/>
+<circle cx="147.82" cy="303.68" r="2" fill="#047857"/>
+<circle cx="264.56" cy="234.51" r="2" fill="#047857"/>
+<circle cx="451.34" cy="299.65" r="2" fill="#047857"/>
+<circle cx="640.06" cy="300.54" r="2" fill="#047857"/>
+<circle cx="830.00" cy="301.35" r="2" fill="#047857"/>
+<polyline points="70.00,238.54 147.82,301.27 264.56,229.28 451.34,237.01 640.06,300.30 830.00,300.22" fill="none" stroke="#047857" opacity=".7">
+<title>flat seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="238.54" r="2" fill="#047857"/>
+<circle cx="147.82" cy="301.27" r="2" fill="#047857"/>
+<circle cx="264.56" cy="229.28" r="2" fill="#047857"/>
+<circle cx="451.34" cy="237.01" r="2" fill="#047857"/>
+<circle cx="640.06" cy="300.30" r="2" fill="#047857"/>
+<circle cx="830.00" cy="300.22" r="2" fill="#047857"/>
+<polyline points="70.00,299.65 147.82,230.81 264.56,300.94 451.34,229.12 640.06,312.54 830.00,314.39" fill="none" stroke="#047857" opacity=".7">
+<title>flat seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="299.65" r="2" fill="#047857"/>
+<circle cx="147.82" cy="230.81" r="2" fill="#047857"/>
+<circle cx="264.56" cy="300.94" r="2" fill="#047857"/>
+<circle cx="451.34" cy="229.12" r="2" fill="#047857"/>
+<circle cx="640.06" cy="312.54" r="2" fill="#047857"/>
+<circle cx="830.00" cy="314.39" r="2" fill="#047857"/>
+<polyline points="70.00,75.00 147.82,75.00 264.56,86.51 451.34,75.00 640.06,75.89 830.00,75.00" fill="none" stroke="#475569" opacity=".7">
+<title>hybrid-one-region seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="75.00" r="2" fill="#475569"/>
+<circle cx="147.82" cy="75.00" r="2" fill="#475569"/>
+<circle cx="264.56" cy="86.51" r="2" fill="#475569"/>
+<circle cx="451.34" cy="75.00" r="2" fill="#475569"/>
+<circle cx="640.06" cy="75.89" r="2" fill="#475569"/>
+<circle cx="830.00" cy="75.00" r="2" fill="#475569"/>
+<polyline points="70.00,75.00 147.82,277.51 264.56,82.97 451.34,75.89 640.06,75.89 830.00,167.12" fill="none" stroke="#475569" opacity=".7">
+<title>hybrid-one-region seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="75.00" r="2" fill="#475569"/>
+<circle cx="147.82" cy="277.51" r="2" fill="#475569"/>
+<circle cx="264.56" cy="82.97" r="2" fill="#475569"/>
+<circle cx="451.34" cy="75.89" r="2" fill="#475569"/>
+<circle cx="640.06" cy="75.89" r="2" fill="#475569"/>
+<circle cx="830.00" cy="167.12" r="2" fill="#475569"/>
+<polyline points="70.00,75.00 147.82,75.00 264.56,75.00 451.34,75.00 640.06,75.00 830.00,75.00" fill="none" stroke="#475569" opacity=".7">
+<title>hybrid-one-region seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="75.00" r="2" fill="#475569"/>
+<circle cx="147.82" cy="75.00" r="2" fill="#475569"/>
+<circle cx="264.56" cy="75.00" r="2" fill="#475569"/>
+<circle cx="451.34" cy="75.00" r="2" fill="#475569"/>
+<circle cx="640.06" cy="75.00" r="2" fill="#475569"/>
+<circle cx="830.00" cy="75.00" r="2" fill="#475569"/>
+<polyline points="70.00,79.43 147.82,152.78 264.56,230.97 451.34,184.03 640.06,86.51 830.00,85.63" fill="none" stroke="#c2410c" opacity=".7">
+<title>hybrid seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="79.43" r="2" fill="#c2410c"/>
+<circle cx="147.82" cy="152.78" r="2" fill="#c2410c"/>
+<circle cx="264.56" cy="230.97" r="2" fill="#c2410c"/>
+<circle cx="451.34" cy="184.03" r="2" fill="#c2410c"/>
+<circle cx="640.06" cy="86.51" r="2" fill="#c2410c"/>
+<circle cx="830.00" cy="85.63" r="2" fill="#c2410c"/>
+<polyline points="70.00,79.43 147.82,82.97 264.56,78.54 451.34,82.09 640.06,81.20 830.00,88.29" fill="none" stroke="#c2410c" opacity=".7">
+<title>hybrid seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="79.43" r="2" fill="#c2410c"/>
+<circle cx="147.82" cy="82.97" r="2" fill="#c2410c"/>
+<circle cx="264.56" cy="78.54" r="2" fill="#c2410c"/>
+<circle cx="451.34" cy="82.09" r="2" fill="#c2410c"/>
+<circle cx="640.06" cy="81.20" r="2" fill="#c2410c"/>
+<circle cx="830.00" cy="88.29" r="2" fill="#c2410c"/>
+<polyline points="70.00,79.43 147.82,81.20 264.56,78.54 451.34,76.77 640.06,79.43 830.00,81.20" fill="none" stroke="#c2410c" opacity=".7">
+<title>hybrid seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="79.43" r="2" fill="#c2410c"/>
+<circle cx="147.82" cy="81.20" r="2" fill="#c2410c"/>
+<circle cx="264.56" cy="78.54" r="2" fill="#c2410c"/>
+<circle cx="451.34" cy="76.77" r="2" fill="#c2410c"/>
+<circle cx="640.06" cy="79.43" r="2" fill="#c2410c"/>
+<circle cx="830.00" cy="81.20" r="2" fill="#c2410c"/>
+<polyline points="70.00,294.02 147.82,230.73 264.56,235.40 451.34,236.28 640.06,165.51 830.00,299.74" fill="none" stroke="#b91c1c" opacity=".7">
+<title>independent seed 1, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#b91c1c"/>
+<circle cx="147.82" cy="230.73" r="2" fill="#b91c1c"/>
+<circle cx="264.56" cy="235.40" r="2" fill="#b91c1c"/>
+<circle cx="451.34" cy="236.28" r="2" fill="#b91c1c"/>
+<circle cx="640.06" cy="165.51" r="2" fill="#b91c1c"/>
+<circle cx="830.00" cy="299.74" r="2" fill="#b91c1c"/>
+<polyline points="70.00,294.10 147.82,227.59 264.56,170.82 451.34,161.96 640.06,221.63 830.00,222.68" fill="none" stroke="#b91c1c" opacity=".7">
+<title>independent seed 2, range mask False</title></polyline>
+<circle cx="70.00" cy="294.10" r="2" fill="#b91c1c"/>
+<circle cx="147.82" cy="227.59" r="2" fill="#b91c1c"/>
+<circle cx="264.56" cy="170.82" r="2" fill="#b91c1c"/>
+<circle cx="451.34" cy="161.96" r="2" fill="#b91c1c"/>
+<circle cx="640.06" cy="221.63" r="2" fill="#b91c1c"/>
+<circle cx="830.00" cy="222.68" r="2" fill="#b91c1c"/>
+<polyline points="70.00,294.02 147.82,308.03 264.56,293.54 451.34,176.13 640.06,175.89 830.00,168.81" fill="none" stroke="#b91c1c" opacity=".7">
+<title>independent seed 3, range mask False</title></polyline>
+<circle cx="70.00" cy="294.02" r="2" fill="#b91c1c"/>
+<circle cx="147.82" cy="308.03" r="2" fill="#b91c1c"/>
+<circle cx="264.56" cy="293.54" r="2" fill="#b91c1c"/>
+<circle cx="451.34" cy="176.13" r="2" fill="#b91c1c"/>
+<circle cx="640.06" cy="175.89" r="2" fill="#b91c1c"/>
+<circle cx="830.00" cy="168.81" r="2" fill="#b91c1c"/>
+<text x="70" y="440" fill="#2563eb">autoregressive</text>
+<text x="330" y="440" fill="#a21caf">autoregressive-shared</text>
+<text x="590" y="440" fill="#047857">flat</text>
+<text x="70" y="458" fill="#c2410c">hybrid</text>
+<text x="330" y="458" fill="#475569">hybrid-one-region</text>
+<text x="590" y="458" fill="#b91c1c">independent</text>
+</g></svg>
