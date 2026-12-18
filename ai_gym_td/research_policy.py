@@ -5,7 +5,7 @@ from torch import nn
 from torch.distributions import Categorical
 
 from ai_gym_td.ppo import TowerDefenseEncoder
-from ai_gym_td.research_env import STUDY_POLICIES, WAIT, RangeMaskedEnv
+from ai_gym_td.research_env import REGION_COUNT, STUDY_POLICIES, WAIT, RangeMaskedEnv, region_grid
 
 
 def tensor_observation(obs, device):
@@ -28,14 +28,19 @@ class ResearchPolicy(TowerDefenseEncoder):
         types, self.height, self.width = map(int, env.action_space.nvec)
         self.towers = types - 1
         self.cells = self.height * self.width
+        self.region_count = REGION_COUNT
+        self.is_hybrid = architecture == "hybrid"
         self.value_head = nn.Linear(256, 1)
-        if architecture == "flat":
-            self.joint = nn.Linear(256, 1 + self.towers * self.cells)
+        if architecture == "flat" or self.is_hybrid:
+            destinations = self.cells if architecture == "flat" else self.region_count
+            self.joint = nn.Linear(256, 1 + self.towers * destinations)
         else:
             self.tower_head = nn.Linear(256, types)
             cell_outputs = self.cells * (self.towers if architecture == "autoregressive" else 1)
             self.cell_head = nn.Linear(256, cell_outputs)
 
+        regions = torch.from_numpy(region_grid(self.height, self.width).ravel())
+        self.register_buffer("regions", regions, persistent=False)
 
     def actor_parameter_count(self):
         return sum(p.numel() for name, p in self.named_parameters()
@@ -52,7 +57,11 @@ class ResearchPolicy(TowerDefenseEncoder):
         batch = legal.shape[0]
         wait = torch.ones((batch, 1), dtype=torch.bool, device=legal.device)
 
-        if self.architecture == "flat":
+        if self.architecture == "flat" or self.is_hybrid:
+            if self.is_hybrid:
+                legal = torch.stack([
+                    (legal & (self.regions == region)).any(-1) for region in range(self.region_count)
+                ], dim=-1)
             destinations = legal.shape[-1]
             dist = masked_categorical(self.joint(features), torch.cat((wait, legal.flatten(1)), 1))
             if action is None:
@@ -122,5 +131,7 @@ class ResearchPolicy(TowerDefenseEncoder):
         tower, destination = map(int, action)
         if tower == 0:
             return WAIT
+        if self.is_hybrid:
+            return placement.choose(obs, info, tower=tower, region=destination)
         y, x = divmod(destination, self.width)
         return tower, y, x

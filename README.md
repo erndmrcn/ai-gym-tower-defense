@@ -174,6 +174,8 @@ python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map 
 
 `--policy autoregressive` — Autoregressive chooses the cell conditional on the selected tower.
 
+`--policy hybrid` — Hybrid selects a tower and one of four regions, then uses Coverage placement.
+
 ### PPO
 
 ```bash
