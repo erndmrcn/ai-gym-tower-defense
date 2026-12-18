@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
 
-from ai_gym_td.engine import BuildEvent
+from ai_gym_td.engine import BuildEvent, Enemy
 from ai_gym_td.research_env import (
     MAPS, POLICIES, TEST_MAPS, TRAIN_MAPS, WAIT, PlacementHeuristic, make_scenario,
 )
@@ -41,3 +41,22 @@ def test_straight_range_mask_excludes_tesla_tangent():
     _, _, _, _, info = env.step((4, 3, 10))
     assert info["invalid_action"]
     assert info["gold"] == 120
+
+
+def test_combat_greedy_can_choose_cannon_against_a_cluster():
+    from ai_gym_td.research_env import CombatPlacementHeuristic
+
+    env = make_scenario("straight", 20, range_mask=True)
+    env.reset(seed=149)
+    env.game.start_next_wave()
+    grunt = env.cfg.enemies["grunt"]
+    for i in range(5):
+        env.game.enemies[i + 100] = Enemy(i + 100, grunt, 10, 0, 10, 6, 60, 60)
+    obs = env._observe()
+    info = env._base_info(obs["action_mask"])
+    old = PlacementHeuristic(env).choose(obs, info)
+    action = CombatPlacementHeuristic(env).choose(obs, info)
+    assert old[0] == 1
+    assert action[0] == 2
+    assert obs["action_mask"][action]
+    assert env.step(action)[4]["placed_tower"]

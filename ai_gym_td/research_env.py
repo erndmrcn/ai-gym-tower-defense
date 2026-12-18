@@ -9,8 +9,8 @@ TRAIN_MAPS = ("s_curve", "straight")
 TEST_MAPS = ("chokepoint", "spiral")
 POLICIES = ()
 STUDY_POLICIES = POLICIES
-GREEDY_SCORERS = ("coverage",)
-GREEDY_LABELS = {"coverage": "greedy"}
+GREEDY_SCORERS = ("coverage", "combat")
+GREEDY_LABELS = {"coverage": "greedy", "combat": "greedy-combat"}
 PROTOCOL = "balanced-routes-v1"
 MAPS = {
     "s_curve": GameConfig.default_20x12,
@@ -111,3 +111,57 @@ class PlacementHeuristic:
 
     def rank(self, utility, candidates, snapshot):
         return utility.argmax()
+
+
+class CombatPlacementHeuristic(PlacementHeuristic):
+    """Prefer useful damage against live enemies, falling back to route coverage."""
+
+    def __init__(self, env):
+        super().__init__(env)
+        self.enemy_armor = {name: spec.armor for name, spec in env.cfg.enemies.items()}
+
+    def rank(self, utility, candidates, snapshot):
+        enemies = snapshot["enemies"]
+        if not enemies:
+            return super().rank(utility, candidates, snapshot)
+        positions = np.array([(e["x"], e["y"]) for e in enemies], dtype=float)
+        hp = np.array([e["hp"] for e in enemies], dtype=float)
+        armor = np.array([self.enemy_armor[e["name"]] for e in enemies])
+        slow = np.array([e["slow"] for e in enemies])
+        neighbor_dist = ((positions[:, None] - positions) ** 2).sum(axis=-1)
+        np.fill_diagonal(neighbor_dist, np.inf)
+        supporting_dps = np.zeros(len(enemies))
+        for built in snapshot["towers"]:
+            spec = self.specs[self.by_name[built["name"]]]
+            dist = ((positions - (built["x"], built["y"])) ** 2).sum(axis=-1)
+            supporting_dps += (dist <= spec.range ** 2) * spec.fire_rate * np.maximum(1, spec.damage - armor)
+
+        score = np.zeros(len(candidates))
+        for idx, spec in enumerate(self.specs):
+            selected = candidates[:, 0] == idx
+            if not selected.any():
+                continue
+            value = np.minimum(hp, np.maximum(1, spec.damage - armor))
+            if spec.splash:
+                splash_damage = np.minimum(hp, np.maximum(1, 0.6 * spec.damage - armor))
+                value += ((neighbor_dist <= spec.splash ** 2) * splash_damage).sum(axis=1)
+            if spec.chain:
+                # Follow the engine's nearest-neighbor bounce rule.
+                for start in range(len(enemies)):
+                    target = start
+                    visited = {start}
+                    for _ in range(spec.chain):
+                        distances = neighbor_dist[target].copy()
+                        distances[list(visited)] = np.inf
+                        target = distances.argmin()
+                        if distances[target] >= spec.range ** 2:
+                            break
+                        visited.add(target)
+                        value[start] += min(hp[target], max(1, spec.damage - armor[target]))
+            if spec.slow:
+                extra_time = np.maximum(0, slow - spec.slow) * min(spec.slow_duration, 1 / spec.fire_rate)
+                value += np.minimum(hp - value, extra_time * supporting_dps)
+            coordinates = candidates[selected][:, [2, 1]]
+            reachable = ((coordinates[:, None] - positions) ** 2).sum(axis=-1) <= spec.range ** 2
+            score[selected] = (reachable * value).max(axis=1) * spec.fire_rate / max(1, spec.cost)
+        return np.lexsort((utility, score))[-1] if score.any() else super().rank(utility, candidates, snapshot)
