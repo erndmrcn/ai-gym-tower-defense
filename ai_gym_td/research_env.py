@@ -7,7 +7,7 @@ from ai_gym_td.env import TowerDefenseEnv
 
 TRAIN_MAPS = ("s_curve", "straight")
 TEST_MAPS = ("chokepoint", "spiral")
-POLICIES = ()
+POLICIES = ('flat',)
 STUDY_POLICIES = POLICIES
 GREEDY_SCORERS = ("coverage", "combat")
 GREEDY_LABELS = {"coverage": "greedy", "combat": "greedy-combat"}

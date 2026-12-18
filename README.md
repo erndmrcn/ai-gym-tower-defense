@@ -160,6 +160,16 @@ Space pauses, Left/Right changes speed, click inspects a tower, R replays the sa
 seed and Esc quits. Use `--greedy-scorer combat` to compare the other scoring rule.
 Use `--range-mask` to exclude towers with no positive-length route coverage.
 
+The learned policies share a CNN encoder, PPO optimizer and balanced map
+rollouts. The Flat policy scores WAIT and every tower/cell pair jointly.
+
+```bash
+python -m pip install -e ".[rl,dev]"
+python -m ai_gym_td.scripts.research train --policy flat --seed 1 --steps 1024 --out runs/demo/flat.pt
+python -m ai_gym_td.scripts.research eval --checkpoint runs/demo/flat.pt --map test --out runs/demo/flat.eval.json
+python -m ai_gym_td.scripts.research watch --checkpoint runs/demo/flat.pt --map chokepoint
+```
+
 ### PPO
 
 ```bash

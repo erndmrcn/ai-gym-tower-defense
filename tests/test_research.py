@@ -103,3 +103,71 @@ def test_spending_cap_is_reset_and_wait_stays_available(budget, expected):
     assert result["spending_cap"] == budget
     assert [episode["gold_spent"] for episode in result["episodes"]] == [expected, expected]
     assert not any(episode["invalid_actions"] for episode in result["episodes"])
+
+
+@pytest.fixture
+def torch_cpu():
+    torch = pytest.importorskip("torch")
+    previous = torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield torch
+    torch.set_num_threads(previous)
+
+@pytest.mark.parametrize("architecture", POLICIES)
+@pytest.mark.parametrize("range_mask", [False, True])
+def test_policy_masks_and_rollout_rescoring(torch_cpu, architecture, range_mask):
+    torch = torch_cpu
+    from ai_gym_td.research_policy import ResearchPolicy, tensor_observation
+
+    env = make_scenario("straight", 20, range_mask=range_mask)
+    obs, info = env.reset(seed=1)
+    placement = PlacementHeuristic(env)
+    model = ResearchPolicy(env, architecture)
+    tensor_obs = tensor_observation(obs, "cpu")
+    batch = {key: value.repeat((32,) + (1,) * (value.ndim - 1)) for key, value in tensor_obs.items()}
+    with torch.no_grad():
+        actions, sampled_log_prob, _, _ = model.decision(batch)
+        _, replayed_log_prob, _, _ = model.decision(batch, actions)
+    torch.testing.assert_close(sampled_log_prob, replayed_log_prob)
+    for action in actions:
+        decoded = model.decode(action, obs, info, placement)
+        assert obs["action_mask"][decoded]
+        if architecture == "hybrid" and decoded != WAIT:
+            assert placement.regions[decoded[1:]] == action[1].item()
+
+    batch["action_mask"][:, 1:] = 0
+    actions, log_prob, entropy, _ = model.decision(batch)
+    assert not actions.any()
+    assert torch.equal(log_prob, torch.zeros_like(log_prob))
+    assert torch.equal(entropy, torch.zeros_like(entropy))
+    (log_prob + entropy).sum().backward()
+    assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+
+def test_gae_bootstraps_truncation_without_crossing_reset(torch_cpu):
+    torch = torch_cpu
+    from ai_gym_td.research_train import advantages_for_rollout
+
+    result = advantages_for_rollout(
+        torch.tensor([1.0, 2.0, 100.0]), torch.zeros(3),
+        torch.tensor([0.0, 5.0, 0.0]), torch.tensor([0.0, 1.0, 1.0]), 0.5, 1.0,
+    )
+    torch.testing.assert_close(result, torch.tensor([3.25, 4.5, 100.0]))
+
+@pytest.mark.parametrize("architecture", POLICIES)
+@pytest.mark.parametrize("range_mask", [False, True])
+def test_short_training_and_held_out_eval(torch_cpu, architecture, range_mask):
+    from ai_gym_td.research_train import TrainingConfig, train_research
+
+    checkpoint = train_research(TrainingConfig(
+        architecture, total_steps=10, rollout_steps=4, max_episode_steps=3, epochs=1, range_mask=range_mask,
+    ))
+    assert checkpoint["steps"] == 10
+    assert checkpoint["map_steps"] == {"s_curve": 5, "straight": 5}
+    assert [row["map"] for row in checkpoint["learning_curve"]] == list(TRAIN_MAPS)
+    assert [row["step"] for row in checkpoint["learning_curve"]] == [5, 7]
+    assert np.isfinite(checkpoint["learning_curve_auc"])
+    result = evaluate_research(TEST_MAPS, [100], 4, checkpoint, range_mask=range_mask)
+    assert set(result["maps"]) == set(TEST_MAPS)
+    assert all(row["invalid_actions"] == 0 for row in result["episodes"])
+    if range_mask:
+        assert all(row["off_path_towers"] == 0 for row in result["episodes"])
