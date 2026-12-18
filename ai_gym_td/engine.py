@@ -70,6 +70,7 @@ class Projectile:
     chain: int
     already_hit: List[int] = field(default_factory=list)
     dead: bool = False
+    source_tid: Optional[int] = None
 
 
 # ---- Event log entries (used for reward shaping and replay) ------------------
@@ -376,7 +377,7 @@ class TowerDefenseGame:
 
     def _update_enemies(self, dt: float) -> None:
         for e in list(self._enemies.values()):
-            if e.dead or e.leaked:
+            if e.dead or e.leaked or e.hp <= 0:
                 continue
             # Refresh slow.
             if e.slow_until < self._sim_time:
@@ -422,7 +423,7 @@ class TowerDefenseGame:
         tx, ty = tower.x + 0.5, tower.y + 0.5
         r2 = tower.spec.range * tower.spec.range
         for e in self._enemies.values():
-            if e.dead or e.leaked:
+            if e.dead or e.leaked or e.hp <= 0:
                 continue
             dx = (e.x + 0.5) - tx
             dy = (e.y + 0.5) - ty
@@ -454,6 +455,7 @@ class TowerDefenseGame:
             slow=spec.slow,
             slow_duration=spec.slow_duration,
             chain=spec.chain,
+            source_tid=tower.tid,
         )
 
     def _update_projectiles(self, dt: float) -> None:
@@ -461,7 +463,7 @@ class TowerDefenseGame:
             if p.dead:
                 continue
             target = self._enemies.get(p.target_eid)
-            if target is None or target.dead or target.leaked:
+            if target is None or target.dead or target.leaked or target.hp <= 0:
                 # Lost its target; just disappear.
                 p.dead = True
                 continue
@@ -479,8 +481,7 @@ class TowerDefenseGame:
 
     def _apply_impact(self, proj: Projectile, target: Enemy) -> None:
         # Direct damage on the target.
-        dmg = max(1.0, proj.damage - target.spec.armor)
-        target.hp -= dmg
+        self._deal_damage(target, proj.damage, proj.source_tid)
         if proj.slow > 0.0:
             target.slow_mult = min(target.slow_mult, proj.slow)
             target.slow_until = max(target.slow_until, self._sim_time + proj.slow_duration)
@@ -488,11 +489,11 @@ class TowerDefenseGame:
         if proj.splash > 0.0:
             r2 = proj.splash * proj.splash
             for e in self._enemies.values():
-                if e is target or e.dead or e.leaked:
+                if e is target or e.dead or e.leaked or e.hp <= 0:
                     continue
                 dx, dy = (e.x + 0.5) - (target.x + 0.5), (e.y + 0.5) - (target.y + 0.5)
                 if dx * dx + dy * dy <= r2:
-                    e.hp -= max(1.0, proj.damage * 0.6 - e.spec.armor)
+                    self._deal_damage(e, proj.damage * 0.6, proj.source_tid)
         # Chain bounces (lightning-style).
         if proj.chain > 0:
             already = proj.already_hit + [target.eid]
@@ -506,15 +507,14 @@ class TowerDefenseGame:
                     target_eid=bounce.eid, speed=0.0,
                     damage=proj.damage * 0.7, splash=0.0,
                     slow=proj.slow, slow_duration=proj.slow_duration,
-                    chain=proj.chain - 1, already_hit=already,
+                    chain=proj.chain - 1, already_hit=already, source_tid=proj.source_tid,
                 )
                 self._next_pid += 1
                 self._apply_hit_for_child(child, bounce)
 
     def _apply_hit_for_child(self, proj: Projectile, target: Enemy) -> None:
         """Resolve a zero-travel chain bounce immediately."""
-        dmg = max(1.0, proj.damage - target.spec.armor)
-        target.hp -= dmg
+        self._deal_damage(target, proj.damage, proj.source_tid)
         if proj.slow > 0.0:
             target.slow_mult = min(target.slow_mult, proj.slow)
             target.slow_until = max(target.slow_until, self._sim_time + proj.slow_duration)
@@ -528,7 +528,7 @@ class TowerDefenseGame:
                     target_eid=bounce.eid, speed=0.0,
                     damage=proj.damage * 0.7, splash=0.0,
                     slow=proj.slow, slow_duration=proj.slow_duration,
-                    chain=proj.chain - 1, already_hit=already,
+                    chain=proj.chain - 1, already_hit=already, source_tid=proj.source_tid,
                 )
                 self._next_pid += 1
                 self._apply_hit_for_child(child, bounce)
@@ -536,9 +536,7 @@ class TowerDefenseGame:
     def _apply_hit(self, tower: Tower, target: Enemy, chain_left: int, already_hit: List[int]) -> None:
         """Hitscan (tesla) damage resolution with chain bounces."""
         spec = tower.spec
-        dmg = max(1.0, spec.damage - target.spec.armor)
-        target.hp -= dmg
-        tower.total_damage += dmg
+        self._deal_damage(target, spec.damage, tower.tid)
         if spec.slow > 0.0:
             target.slow_mult = min(target.slow_mult, spec.slow)
             target.slow_until = max(target.slow_until, self._sim_time + spec.slow_duration)
@@ -549,13 +547,20 @@ class TowerDefenseGame:
                 # Synthesize a virtual tower for the child hit so stats stay consistent.
                 self._apply_hit(tower, bounce, chain_left - 1, already)
 
+    def _deal_damage(self, target: Enemy, damage: float, source_tid: Optional[int]) -> None:
+        effective = min(target.hp, max(1.0, damage - target.spec.armor))
+        target.hp -= effective
+        tower = self._towers.get(source_tid)
+        if tower is not None:
+            tower.total_damage += effective
+
     def _nearest_enemy(
         self, x: float, y: float, exclude: List[int], max_range: float
     ) -> Optional[Enemy]:
         best: Optional[Enemy] = None
         best_d2 = max_range * max_range
         for e in self._enemies.values():
-            if e.dead or e.leaked or e.eid in exclude:
+            if e.dead or e.leaked or e.hp <= 0 or e.eid in exclude:
                 continue
             dx, dy = (e.x + 0.5) - (x + 0.5), (e.y + 0.5) - (y + 0.5)
             d2 = dx * dx + dy * dy
